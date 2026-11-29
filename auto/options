@@ -115,6 +115,7 @@ HTTP_UPSTREAM_RANDOM=YES
 HTTP_UPSTREAM_KEEPALIVE=YES
 HTTP_UPSTREAM_ZONE=YES
 HTTP_UPSTREAM_STICKY=YES
+HTTP_UPSTREAM_SESSION_STICKY=YES
 
 # STUB
 HTTP_STUB_STATUS=NO
@@ -310,6 +311,8 @@ $0: warning: the \"--with-ipv6\" option is deprecated"
         --without-http_upstream_keepalive_module) HTTP_UPSTREAM_KEEPALIVE=NO ;;
         --without-http_upstream_zone_module) HTTP_UPSTREAM_ZONE=NO  ;;
         --without-http_upstream_sticky_module) HTTP_UPSTREAM_STICKY=NO ;;
+        --without-http_upstream_session_sticky_module)
+                                         HTTP_UPSTREAM_SESSION_STICKY=NO ;;
         --without-http_upstream_sticky)
             HTTP_UPSTREAM_STICKY=NO
             NGX_POST_CONF_MSG="$NGX_POST_CONF_MSG
@@ -556,6 +559,8 @@ cat << END
                                      disable ngx_http_upstream_zone_module
   --without-http_upstream_sticky_module
                                      disable ngx_http_upstream_sticky_module
+  --without-http_upstream_session_sticky_module
+                                     disable ngx_http_upstream_session_sticky_module
 
   --with-http_perl_module            enable ngx_http_perl_module
   --with-http_perl_module=dynamic    enable dynamic ngx_http_perl_module
