@@ -112,6 +112,7 @@ HTTP_UPSTREAM_IP_HASH=YES
 HTTP_UPSTREAM_LEAST_CONN=YES
 HTTP_UPSTREAM_LEAST_TIME=YES
 HTTP_UPSTREAM_RANDOM=YES
+HTTP_UPSTREAM_VNSWRR=YES
 HTTP_UPSTREAM_KEEPALIVE=YES
 HTTP_UPSTREAM_ZONE=YES
 HTTP_UPSTREAM_STICKY=YES
@@ -308,6 +309,8 @@ $0: warning: the \"--with-ipv6\" option is deprecated"
                                          HTTP_UPSTREAM_LEAST_TIME=NO ;;
         --without-http_upstream_random_module)
                                          HTTP_UPSTREAM_RANDOM=NO    ;;
+        --without-http_upstream_vnswrr_module)
+                                         HTTP_UPSTREAM_VNSWRR=NO    ;;
         --without-http_upstream_keepalive_module) HTTP_UPSTREAM_KEEPALIVE=NO ;;
         --without-http_upstream_zone_module) HTTP_UPSTREAM_ZONE=NO  ;;
         --without-http_upstream_sticky_module) HTTP_UPSTREAM_STICKY=NO ;;
@@ -553,6 +556,8 @@ cat << END
                                      disable ngx_http_upstream_least_time_module
   --without-http_upstream_random_module
                                      disable ngx_http_upstream_random_module
+  --without-http_upstream_vnswrr_module
+                                     disable ngx_http_upstream_vnswrr_module
   --without-http_upstream_keepalive_module
                                      disable ngx_http_upstream_keepalive_module
   --without-http_upstream_zone_module

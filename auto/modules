@@ -1129,6 +1129,17 @@ if [ $HTTP = YES ]; then
         . auto/module
     fi
 
+    if [ $HTTP_UPSTREAM_VNSWRR = YES ]; then
+        ngx_module_name=ngx_http_upstream_vnswrr_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/modules/ngx_http_upstream_vnswrr_module.c
+        ngx_module_libs=
+        ngx_module_link=$HTTP_UPSTREAM_VNSWRR
+
+        . auto/module
+    fi
+
     if [ $HTTP_UPSTREAM_KEEPALIVE = YES ]; then
         ngx_module_name=ngx_http_upstream_keepalive_module
         ngx_module_incs=
