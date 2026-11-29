@@ -21,6 +21,17 @@
 
 #define NGX_DEFAULT_POOL_SIZE    (16 * 1024)
 
+
+/*
+ * fine-grained pool monitoring (Tengine style "debug_pool"):
+ * every pool creation site (__func__) accumulates its own counters
+ * in a global hash, exposed through the ngx_http_debug_pool_module
+ */
+
+#ifndef NGX_DEBUG_POOL
+#define NGX_DEBUG_POOL  1
+#endif
+
 #define NGX_POOL_ALIGNMENT       16
 #define NGX_MIN_POOL_SIZE                                                     \
     ngx_align((sizeof(ngx_pool_t) + 2 * sizeof(ngx_pool_large_t)),            \
@@ -54,6 +65,32 @@ typedef struct {
 } ngx_pool_data_t;
 
 
+#if (NGX_DEBUG_POOL)
+
+typedef struct ngx_pool_stat_s  ngx_pool_stat_t;
+
+struct ngx_pool_stat_s {
+    size_t                size;   /* total bytes allocated at this site */
+    ngx_uint_t            num;    /* number of pools created */
+    ngx_uint_t            cnum;   /* number of currently live pools */
+    ngx_uint_t            lnum;   /* number of large allocations */
+    u_char               *func;   /* creating function name (__func__) */
+    ngx_pool_stat_t      *next;
+};
+
+
+#define NGX_POOL_STATS_MAX   100
+
+
+extern ngx_pool_stat_t  ngx_pool_default_stat;
+extern ngx_pool_stat_t *ngx_pool_stats[NGX_POOL_STATS_MAX];
+extern ngx_int_t        ngx_pool_stats_num;
+
+ngx_pool_stat_t *ngx_pstat(const char *func, ngx_log_t *log);
+
+#endif
+
+
 struct ngx_pool_s {
     ngx_pool_data_t       d;
     size_t                max;
@@ -62,6 +99,10 @@ struct ngx_pool_s {
     ngx_pool_large_t     *large;
     ngx_pool_cleanup_t   *cleanup;
     ngx_log_t            *log;
+
+#if (NGX_DEBUG_POOL)
+    ngx_pool_stat_t      *stat;
+#endif
 };
 
 
@@ -72,7 +113,17 @@ typedef struct {
 } ngx_pool_cleanup_file_t;
 
 
+#if (NGX_DEBUG_POOL)
+
+ngx_pool_t *ngx_create_pool(size_t size, ngx_log_t *log, const char *func);
+#define ngx_create_pool(size, log)  ngx_create_pool(size, log, __func__)
+
+#else
+
 ngx_pool_t *ngx_create_pool(size_t size, ngx_log_t *log);
+
+#endif
+
 void ngx_destroy_pool(ngx_pool_t *pool);
 void ngx_reset_pool(ngx_pool_t *pool);
 

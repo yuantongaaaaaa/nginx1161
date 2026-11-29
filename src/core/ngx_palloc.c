@@ -9,14 +9,90 @@
 #include <ngx_core.h>
 
 
+#if (NGX_DEBUG_POOL)
+
+/* the real function takes 3 arguments, the 2-argument macro in the
+ * header expands the calls; undefine it for this file only */
+
+#undef ngx_create_pool
+
+/* used if allocating stat failed */
+ngx_pool_stat_t  ngx_pool_default_stat = {
+    0, 0, 0, 0, (u_char *) "default", NULL
+};
+
+ngx_pool_stat_t *ngx_pool_stats[NGX_POOL_STATS_MAX] = { NULL };
+
+ngx_int_t        ngx_pool_stats_num = 0;
+
+#endif
+
+
 static ngx_inline void *ngx_palloc_small(ngx_pool_t *pool, size_t size,
     ngx_uint_t align);
 static void *ngx_palloc_block(ngx_pool_t *pool, size_t size);
 static void *ngx_palloc_large(ngx_pool_t *pool, size_t size);
 
 
+#if (NGX_DEBUG_POOL)
+
+/*
+ * find (or create) the pool stat item of the function that creates a pool;
+ * ngx_palloc/ngx_pcalloc calls are accounted against this dimension
+ */
+
+ngx_pool_stat_t *
+ngx_pstat(const char *func, ngx_log_t *log)
+{
+    uint32_t         index;
+    ngx_pool_stat_t *stat, **pstat;
+
+    /* 1. try to find an existing stat item in the hash bucket */
+
+    index = ((((uint64_t) func) >> 2) % NGX_POOL_STATS_MAX);
+
+    pstat = &ngx_pool_stats[index];
+
+    for ( ;; ) {
+        stat = *pstat;
+
+        if (stat == NULL) {
+            break;
+        }
+
+        if (stat->func == (u_char *) func) {
+            return stat;
+        }
+
+        pstat = &stat->next;
+    }
+
+    /* 2. not found, create a new stat item from the system heap
+     *    (never from a pool: that would recurse into the stats) */
+
+    stat = ngx_calloc(sizeof(ngx_pool_stat_t), log);
+    if (stat == NULL) {
+        return &ngx_pool_default_stat;
+    }
+
+    stat->func = (u_char *) func;
+
+    *pstat = stat;
+    ngx_pool_stats_num++;
+
+    return stat;
+}
+
+#endif
+
+
+#if (NGX_DEBUG_POOL)
+ngx_pool_t *
+ngx_create_pool(size_t size, ngx_log_t *log, const char *func)
+#else
 ngx_pool_t *
 ngx_create_pool(size_t size, ngx_log_t *log)
+#endif
 {
     ngx_pool_t  *p;
 
@@ -24,6 +100,18 @@ ngx_create_pool(size_t size, ngx_log_t *log)
     if (p == NULL) {
         return NULL;
     }
+
+#if (NGX_DEBUG_POOL)
+
+    p->stat = ngx_pstat(func, log);
+
+    /* account the original size requested by the caller */
+
+    p->stat->size += size;
+    p->stat->num++;
+    p->stat->cnum++;
+
+#endif
 
     p->d.last = (u_char *) p + sizeof(ngx_pool_t);
     p->d.end = (u_char *) p + size;
@@ -49,6 +137,14 @@ ngx_destroy_pool(ngx_pool_t *pool)
     ngx_pool_t          *p, *n;
     ngx_pool_large_t    *l;
     ngx_pool_cleanup_t  *c;
+
+#if (NGX_DEBUG_POOL)
+
+    if (pool->stat && pool->stat->cnum > 0) {
+        pool->stat->cnum--;
+    }
+
+#endif
 
     for (c = pool->cleanup; c; c = c->next) {
         if (c->handler) {
@@ -222,6 +318,10 @@ ngx_palloc_large(ngx_pool_t *pool, size_t size)
         return NULL;
     }
 
+#if (NGX_DEBUG_POOL)
+    pool->stat->lnum++;
+#endif
+
     n = 0;
 
     for (large = pool->large; large; large = large->next) {
@@ -259,6 +359,10 @@ ngx_pmemalign(ngx_pool_t *pool, size_t size, size_t alignment)
     if (p == NULL) {
         return NULL;
     }
+
+#if (NGX_DEBUG_POOL)
+    pool->stat->lnum++;
+#endif
 
     large = ngx_palloc_small(pool, sizeof(ngx_pool_large_t), 1);
     if (large == NULL) {

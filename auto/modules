@@ -129,6 +129,52 @@ if [ $HTTP = YES ]; then
     fi
 
 
+    # the built-in fine-grained monitoring modules (Tengine style):
+    #
+    #   ngx_http_debug_pool_module    pool creation site accounting,
+    #                                 requires the NGX_DEBUG_POOL hooks in
+    #                                 ngx_palloc
+    #   ngx_http_slab_stat_module     shared memory slab usage
+    #   ngx_http_reqstat_module       per-process request statistics,
+    #                                 registered in the HTTP_FILTER section
+    #                                 below (it must mount its body filter
+    #                                 after the write filter chain exists)
+    #   ngx_http_debug_timer_module   in-order dump of the timer rbtree
+
+    if :; then
+        ngx_module_name=ngx_http_debug_pool_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/ngx_http_debug_pool_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+    if :; then
+        ngx_module_name=ngx_http_slab_stat_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/ngx_http_slab_stat_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+    if :; then
+        ngx_module_name=ngx_http_debug_timer_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/ngx_http_debug_timer_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+
     # the dynamic upstream module (dyups): a RESTful interface to add,
     # update and remove upstream servers at run time, plus an optional
     # embedded Lua runtime (dyups_lua_script) driving the same update
@@ -218,6 +264,7 @@ if [ $HTTP = YES ]; then
     #         ngx_http_gunzip_filter
     #         ngx_http_userid_filter
     #         ngx_http_headers_filter
+    #     ngx_http_reqstat_filter
     #     ngx_http_copy_filter
     #     ngx_http_range_body_filter
     #     ngx_http_not_modified_filter
@@ -251,6 +298,7 @@ if [ $HTTP = YES ]; then
                       ngx_http_gunzip_filter_module \
                       ngx_http_userid_filter_module \
                       ngx_http_headers_filter_module \
+                      ngx_http_reqstat_module \
                       ngx_http_copy_filter_module \
                       ngx_http_range_body_filter_module \
                       ngx_http_not_modified_filter_module \
@@ -445,6 +493,28 @@ if [ $HTTP = YES ]; then
         ngx_module_incs=
         ngx_module_deps=
         ngx_module_srcs=src/http/modules/ngx_http_headers_filter_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+
+    # the request statistics module is registered here, right after the
+    # headers filter: this nginx version has a single HTTP module type
+    # and the section below only controls the ngx_modules array order,
+    # which is also the postconfiguration order.  reqstat's
+    # postconfiguration then mounts its accounting body filter on top of
+    # the chain mounted so far (write .. headers), and the copy filter
+    # module below (HTTP_INIT_FILTER section) mounts itself on top of it,
+    # so every response body chunk is counted before it reaches the
+    # content transforming filters
+
+    if :; then
+        ngx_module_name=ngx_http_reqstat_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/ngx_http_reqstat_module.c
         ngx_module_libs=
         ngx_module_link=YES
 
