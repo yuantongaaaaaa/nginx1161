@@ -215,6 +215,24 @@ if [ $HTTP = YES ]; then
     fi
 
 
+    # the concat module: merges multiple static files (CSS/JS) into a
+    # single HTTP response, reducing the number of browser requests.
+    # Request format: /path/??file1.css,file2.css?v=12345
+    # Registered in CONTENT_PHASE; returns NGX_DECLINED for non-concat
+    # requests so the static file handler can process them normally.
+
+    if :; then
+        ngx_module_name=ngx_http_concat_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/ngx_http_concat_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+
     # the built-in AJP module with SSL extension
     # (ajp_pass / ajp_ssl / ajp_ssl_certificate / ...)
     # Registered after ngx_http_upstream_module so that upstream SSL
