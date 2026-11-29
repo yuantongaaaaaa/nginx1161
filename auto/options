@@ -84,6 +84,8 @@ HTTP_STATUS=NO
 HTTP_GEO=YES
 HTTP_GEOIP=NO
 HTTP_MAP=YES
+
+DYUPS_LUA=auto
 HTTP_SPLIT_CLIENTS=YES
 HTTP_REFERER=YES
 HTTP_REWRITE=YES
@@ -259,6 +261,9 @@ $0: warning: the \"--with-ipv6\" option is deprecated"
         --with-http_sub_module)          HTTP_SUB=YES               ;;
         --with-http_dav_module)          HTTP_DAV=YES               ;;
         --with-http_flv_module)          HTTP_FLV=YES               ;;
+
+        --with-dyups-lua)                DYUPS_LUA=YES              ;;
+        --without-dyups-lua)             DYUPS_LUA=NO               ;;
         --with-http_mp4_module)          HTTP_MP4=YES               ;;
         --with-http_gunzip_module)       HTTP_GUNZIP=YES            ;;
         --with-http_gzip_static_module)  HTTP_GZIP_STATIC=YES       ;;
@@ -496,6 +501,11 @@ cat << END
   --with-http_dav_module             enable ngx_http_dav_module
   --with-http_flv_module             enable ngx_http_flv_module
   --with-http_mp4_module             enable ngx_http_mp4_module
+
+  --with-dyups-lua                   enable embedded Lua support for
+                                     ngx_http_dyups_module (forced)
+  --without-dyups-lua                disable embedded Lua support for
+                                     ngx_http_dyups_module
   --with-http_gunzip_module          enable ngx_http_gunzip_module
   --with-http_gzip_static_module     enable ngx_http_gzip_static_module
   --with-http_auth_request_module    enable ngx_http_auth_request_module

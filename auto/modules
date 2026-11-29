@@ -129,6 +129,29 @@ if [ $HTTP = YES ]; then
     fi
 
 
+    # the dynamic upstream module (dyups): a RESTful interface to add,
+    # update and remove upstream servers at run time, plus an optional
+    # embedded Lua runtime (dyups_lua_script) driving the same update
+    # and delete operations when the Lua library is available
+
+    if :; then
+        ngx_module_name=ngx_http_dyups_module
+        ngx_module_incs=
+        ngx_module_deps="src/http/ngx_http_upstream_dyups_module.h \
+                         src/http/ngx_http_dyups_lua.h"
+
+        # ngx_http_dyups_lua.c is guarded by #if (NGX_DYUPS_LUA) and
+        # compiles to an empty object without the Lua library
+        ngx_module_srcs="src/http/ngx_http_upstream_dyups_module.c \
+                         src/http/ngx_http_dyups_lua.c"
+
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+
     # the built-in AJP module with SSL extension
     # (ajp_pass / ajp_ssl / ajp_ssl_certificate / ...)
     # Registered after ngx_http_upstream_module so that upstream SSL

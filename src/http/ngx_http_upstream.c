@@ -6510,9 +6510,18 @@ ngx_http_upstream(ngx_conf_t *cf, ngx_command_t *cmd, void *dummy)
     }
 
     if (uscf->servers->nelts == 0) {
-        ngx_conf_log_error(NGX_LOG_EMERG, cf, 0,
+
+        /*
+         * an upstream block without servers is allowed as a dynamic
+         * upstream placeholder; ngx_http_upstream_init_round_robin()
+         * builds an empty peer chain for it so that requests fail
+         * with 502 until it is populated at run time
+         */
+
+        ngx_conf_log_error(NGX_LOG_WARN, cf, 0,
                            "no servers are inside upstream");
-        return NGX_CONF_ERROR;
+
+        return NGX_CONF_OK;
     }
 
     return rv;

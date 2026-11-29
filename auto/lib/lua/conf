@@ -1,0 +1,112 @@
+
+
+# Copyright (C) Igor Sysoev
+# Copyright (C) Nginx, Inc.
+
+
+ngx_feature="Lua 5.4 library"
+ngx_feature_name=
+ngx_feature_run=no
+ngx_feature_incs="#include <lua.h>
+                  #include <lauxlib.h>
+                  #include <lualib.h>"
+ngx_feature_path="/usr/include/lua5.4 /usr/local/include/lua5.4"
+ngx_feature_libs="-llua5.4 -lm -ldl"
+ngx_feature_test="lua_State *L = luaL_newstate();
+                  if (L == NULL) return 1;
+                  luaL_openlibs(L);
+                  lua_close(L)"
+. auto/feature
+
+
+if [ $ngx_found = no ]; then
+
+    ngx_feature="Lua 5.3 library"
+    ngx_feature_name=
+    ngx_feature_run=no
+    ngx_feature_incs="#include <lua.h>
+                      #include <lauxlib.h>
+                      #include <lualib.h>"
+    ngx_feature_path="/usr/include/lua5.3 /usr/local/include/lua5.3"
+    ngx_feature_libs="-llua5.3 -lm -ldl"
+    ngx_feature_test="lua_State *L = luaL_newstate();
+                      if (L == NULL) return 1;
+                      luaL_openlibs(L);
+                      lua_close(L)"
+    . auto/feature
+fi
+
+
+if [ $ngx_found = no ]; then
+
+    ngx_feature="Lua 5.2 library"
+    ngx_feature_name=
+    ngx_feature_run=no
+    ngx_feature_incs="#include <lua.h>
+                      #include <lauxlib.h>
+                      #include <lualib.h>"
+    ngx_feature_path="/usr/include/lua5.2 /usr/local/include/lua5.2"
+    ngx_feature_libs="-llua5.2 -lm -ldl"
+    ngx_feature_test="lua_State *L = luaL_newstate();
+                      if (L == NULL) return 1;
+                      luaL_openlibs(L);
+                      lua_close(L)"
+    . auto/feature
+fi
+
+
+if [ $ngx_found = no ]; then
+
+    ngx_feature="Lua 5.1 library"
+    ngx_feature_name=
+    ngx_feature_run=no
+    ngx_feature_incs="#include <lua.h>
+                      #include <lauxlib.h>
+                      #include <lualib.h>"
+    ngx_feature_path="/usr/include/lua5.1 /usr/local/include/lua5.1"
+    ngx_feature_libs="-llua5.1 -lm -ldl"
+    ngx_feature_test="lua_State *L = luaL_newstate();
+                      if (L == NULL) return 1;
+                      luaL_openlibs(L);
+                      lua_close(L)"
+    . auto/feature
+fi
+
+
+if [ $ngx_found = no ]; then
+
+    ngx_feature="Lua library"
+    ngx_feature_name=
+    ngx_feature_run=no
+    ngx_feature_incs="#include <lua.h>
+                      #include <lauxlib.h>
+                      #include <lualib.h>"
+    ngx_feature_path="/usr/include /usr/local/include"
+    ngx_feature_libs="-llua -lm -ldl"
+    ngx_feature_test="lua_State *L = luaL_newstate();
+                      if (L == NULL) return 1;
+                      luaL_openlibs(L);
+                      lua_close(L)"
+    . auto/feature
+fi
+
+
+if [ $ngx_found = yes ]; then
+
+    have=NGX_DYUPS_LUA . auto/have
+    CORE_INCS="$CORE_INCS $ngx_feature_path"
+    CORE_LIBS="$CORE_LIBS $ngx_feature_libs"
+    DYUPS_LUA=YES
+fi
+
+
+if [ $DYUPS_LUA = YES -a $ngx_found = no ]; then
+
+cat << END
+
+$0: error: the embedded Lua support of ngx_http_dyups_module
+requires the Lua library.
+
+END
+    exit 1
+fi

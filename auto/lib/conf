@@ -52,3 +52,7 @@ fi
 if [ $NGX_LIBATOMIC != NO ]; then
     . auto/lib/libatomic/conf
 fi
+
+if [ $DYUPS_LUA != NO ]; then
+    . auto/lib/lua/conf
+fi

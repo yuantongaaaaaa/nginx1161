@@ -137,10 +137,39 @@ ngx_http_upstream_init_round_robin(ngx_conf_t *cf,
 #endif
 
         if (n + r == 0) {
-            ngx_log_error(NGX_LOG_EMERG, cf->log, 0,
-                          "no servers in upstream \"%V\" in %s:%ui",
+
+            /*
+             * an upstream block with no servers: allowed as a dynamic
+             * upstream placeholder (dyups); create an empty peers chain
+             * so that requests get a clean 502 instead of dereferencing
+             * a NULL peer list
+             */
+
+            ngx_log_error(NGX_LOG_WARN, cf->log, 0,
+                          "no servers in upstream \"%V\" in %s:%ui,"
+                          " created empty peers",
                           &us->host, us->file_name, us->line);
-            return NGX_ERROR;
+
+            peers = ngx_pcalloc(cf->pool, sizeof(ngx_http_upstream_rr_peers_t));
+            if (peers == NULL) {
+                return NGX_ERROR;
+            }
+
+            peers->single = 0;
+            peers->number = 0;
+            peers->weighted = 0;
+            peers->total_weight = 0;
+            peers->tries = 0;
+            peers->name = &us->host;
+            peers->check_index = NGX_ERROR;
+
+            us->peer.data = peers;
+
+            if (ngx_http_upstream_check_add_peers(cf, us, peers) != NGX_OK) {
+                return NGX_ERROR;
+            }
+
+            return NGX_OK;
         }
 
         peers = ngx_pcalloc(cf->pool, sizeof(ngx_http_upstream_rr_peers_t));
