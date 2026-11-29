@@ -497,6 +497,14 @@ ngx_http_upstream_check_add_peers(ngx_conf_t *cf,
     ngx_http_upstream_rr_peers_t         *p;
     ngx_uint_t                            i, base;
 
+    if (us->srv_conf == NULL) {
+        /*
+         * an upstream implicitly defined by proxy_pass has no srv_conf
+         * array and can never carry check directives
+         */
+        return NGX_OK;
+    }
+
     ucscf = ngx_http_conf_upstream_srv_conf(us, ngx_http_upstream_check_module);
 
     if (ucscf == NULL || ucscf->enabled != 1) {

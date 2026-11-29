@@ -198,6 +198,23 @@ if [ $HTTP = YES ]; then
     fi
 
 
+    # the sysguard module (service degradation): watches system load,
+    # cpu usage, swap usage, free memory and the average response time,
+    # degrades requests in the PREACCESS phase (503 or 302 to an action
+    # url) when a threshold is exceeded
+
+    if :; then
+        ngx_module_name=ngx_http_sysguard_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/ngx_http_sysguard_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+
     # the built-in AJP module with SSL extension
     # (ajp_pass / ajp_ssl / ajp_ssl_certificate / ...)
     # Registered after ngx_http_upstream_module so that upstream SSL
