@@ -709,6 +709,31 @@ if [ $HTTP = YES ]; then
         . auto/module
     fi
 
+    # the slice module: serves a byte-range slice of a large local file
+    # given by querystring args (slice, slice_start_arg, slice_end_arg,
+    # slice_header/slice_footer, slice_header_first/slice_footer_last).
+    # Request format: /path/big.mp3?begin=1024&end=2048
+    # Registered in CONTENT_PHASE; returns NGX_DECLINED when slice is
+    # off so the static file handler can process requests normally.
+    # NOTE: ngx_http_init_phase_handlers() copies CONTENT phase handlers
+    # in REVERSE registration order, so this module MUST be registered
+    # after ngx_http_static_module above to run BEFORE it, otherwise
+    # the static handler would serve whole files and the slice handler
+    # would never be called.
+    # NOTE: must not be enabled together with --with-http_slice_module
+    # (the upstream slice filter uses the same "slice" directive name).
+
+    if :; then
+        ngx_module_name=ngx_http_slice_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/modules/ngx_http_slice_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
     if [ $HTTP_RANDOM_INDEX = YES ]; then
         ngx_module_name=ngx_http_random_index_module
         ngx_module_incs=
