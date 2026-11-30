@@ -300,6 +300,7 @@ if [ $HTTP = YES ]; then
     #         ngx_http_userid_filter
     #         ngx_http_headers_filter
     #     ngx_http_reqstat_filter
+    #     ngx_http_trim_filter
     #     ngx_http_copy_filter
     #     ngx_http_range_body_filter
     #     ngx_http_not_modified_filter
@@ -334,6 +335,7 @@ if [ $HTTP = YES ]; then
                       ngx_http_userid_filter_module \
                       ngx_http_headers_filter_module \
                       ngx_http_reqstat_module \
+                      ngx_http_trim_filter_module \
                       ngx_http_copy_filter_module \
                       ngx_http_range_body_filter_module \
                       ngx_http_not_modified_filter_module \
@@ -550,6 +552,26 @@ if [ $HTTP = YES ]; then
         ngx_module_incs=
         ngx_module_deps=
         ngx_module_srcs=src/http/ngx_http_reqstat_module.c
+        ngx_module_libs=
+        ngx_module_link=YES
+
+        . auto/module
+    fi
+
+
+    # the trim filter module: strips comments and redundant whitespace
+    # (blank lines, CR, tabs) from HTML/JS/CSS responses on the fly.
+    # Registered right after the headers filter (same rationale as
+    # reqstat above) so the body filter chain execution order becomes
+    #   copy -> trim -> reqstat -> headers -> ... -> gzip -> ... -> write
+    # i.e. trim runs on in-memory buffers produced by the copy filter
+    # and BEFORE gzip, so the compressed payload is as small as possible
+
+    if :; then
+        ngx_module_name=ngx_http_trim_filter_module
+        ngx_module_incs=
+        ngx_module_deps=
+        ngx_module_srcs=src/http/modules/ngx_http_trim_filter_module.c
         ngx_module_libs=
         ngx_module_link=YES
 
